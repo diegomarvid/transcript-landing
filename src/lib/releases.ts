@@ -1,10 +1,30 @@
-const r2BaseUrl = "https://pub-7d99cd07d4d741d296b2c69112c91153.r2.dev";
+const r2BaseUrl = "https://updates.transcriptprivate.com";
+const legacyR2BaseUrl = "https://pub-7d99cd07d4d741d296b2c69112c91153.r2.dev";
+const r2BaseUrls = [r2BaseUrl, legacyR2BaseUrl];
+const allowedR2Origins = new Set(r2BaseUrls.map((url) => new URL(url).origin));
 const fallbackVersion = "1.0.50";
 export const minimumLicensedDownloadVersion = "1.0.51";
 
 export const releaseRevalidateSeconds = 300;
 export const releasesFeedUrl = `${r2BaseUrl}/releases.json`;
 export const appcastUrl = `${r2BaseUrl}/appcast.xml`;
+
+async function fetchFromUpdateBucket(
+  path: string,
+  init?: RequestInit & { next?: { revalidate: number } },
+): Promise<Response | null> {
+  for (const baseUrl of r2BaseUrls) {
+    try {
+      const response = await fetch(`${baseUrl}/${path}`, init);
+      if (response.ok) {
+        return response;
+      }
+    } catch {
+      // Try next mirror.
+    }
+  }
+  return null;
+}
 
 type ReleaseFetchMode = "cached" | "fresh";
 
@@ -50,8 +70,8 @@ function r2DownloadUrl(version: string): string {
 function isExpectedR2DownloadUrl(downloadUrl: string, version: string): boolean {
   try {
     const parsed = new URL(downloadUrl);
-    const expected = new URL(r2DownloadUrl(version));
-    return parsed.origin === expected.origin && parsed.pathname === expected.pathname;
+    const expectedPath = `/Transcript-${version}.dmg`;
+    return allowedR2Origins.has(parsed.origin) && parsed.pathname === expectedPath;
   } catch {
     return false;
   }
@@ -160,9 +180,12 @@ async function latestReleaseFromAppcast(
   mode: ReleaseFetchMode = "cached",
 ): Promise<DownloadableAppRelease | null> {
   try {
-    const response = await fetch(appcastUrl, releaseFetchOptions(mode));
+    const response = await fetchFromUpdateBucket(
+      "appcast.xml",
+      releaseFetchOptions(mode),
+    );
 
-    if (!response.ok) {
+    if (!response) {
       return null;
     }
 
@@ -176,9 +199,12 @@ async function latestReleaseFromFeed(
   mode: ReleaseFetchMode = "cached",
 ): Promise<AppRelease | null> {
   try {
-    const response = await fetch(releasesFeedUrl, releaseFetchOptions(mode));
+    const response = await fetchFromUpdateBucket(
+      "releases.json",
+      releaseFetchOptions(mode),
+    );
 
-    if (!response.ok) {
+    if (!response) {
       return null;
     }
 
@@ -196,11 +222,11 @@ async function latestReleaseFromFeed(
 
 export async function getReleases(): Promise<AppRelease[]> {
   try {
-    const response = await fetch(releasesFeedUrl, {
+    const response = await fetchFromUpdateBucket("releases.json", {
       next: { revalidate: releaseRevalidateSeconds },
     });
 
-    if (!response.ok) {
+    if (!response) {
       return releasesFromAppcast();
     }
 
