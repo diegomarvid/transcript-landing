@@ -401,7 +401,7 @@ function CallScene() {
           </span>
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="p-4 sm:p-5 sm:pb-20">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="flex -space-x-1.5">
               {speakers.map((speaker) => (
@@ -476,7 +476,7 @@ function CallScene() {
       </div>
 
       <div
-        className="reveal relative z-10 mx-3 -mt-6 rounded-xl border border-[#d9ff72]/20 bg-[#1b1f17]/95 p-4 shadow-2xl shadow-black/60 backdrop-blur sm:absolute sm:-bottom-12 sm:right-[-12px] sm:mx-0 sm:mt-0 sm:w-[300px]"
+        className="reveal relative z-10 mx-3 -mt-3 rounded-xl border border-[#d9ff72]/20 bg-[#1b1f17]/95 p-4 shadow-2xl shadow-black/60 backdrop-blur sm:absolute sm:-bottom-[110px] sm:right-[-12px] sm:mx-0 sm:mt-0 sm:w-[300px]"
         style={delay(1700)}
       >
         <p className="mb-3 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-[#d9ff72]">
@@ -804,8 +804,8 @@ export default async function Home() {
             ))}
           </div>
 
-          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-24 pt-14 sm:px-6 sm:pt-20 lg:min-h-[78vh] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10 lg:pb-28 lg:pt-16">
-            <div className="relative z-10 flex flex-col items-start">
+          <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-14 px-5 pb-24 pt-14 sm:px-6 sm:pt-20 lg:min-h-[78vh] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10 lg:pb-28 lg:pt-16">
+            <div className="relative z-10 flex min-w-0 flex-col items-start">
               <Link
                 href="/#speakers"
                 className="reveal group mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-1 pl-1 pr-3 text-[12.5px] text-[#c3c8ba] transition hover:border-[#d9ff72]/30"
@@ -858,9 +858,9 @@ export default async function Home() {
               </div>
 
               <p className="reveal mt-5 text-[13px] text-[#8d9286]" style={delay(240)}>
-                7 free recordings, no card, no account. Then{" "}
-                {personalLicensePrice} once. macOS 15.7 or later
-                {latestRelease ? ` · ${latestRelease.tag}` : ""}.
+                7 free recordings, no card, no account &middot; then{" "}
+                {personalLicensePrice} once &middot; macOS 15.7+
+                {latestRelease ? ` · ${latestRelease.tag}` : ""}
               </p>
             </div>
 
@@ -882,7 +882,7 @@ export default async function Home() {
                 </span>
               ))}
             </div>
-            <p className="text-[13px] text-[#8d9286] md:max-w-[220px] md:text-right">
+            <p className="text-[13px] text-[#8d9286] md:max-w-[260px] md:text-right">
               Records anything else your Mac can play.
             </p>
           </div>
@@ -1104,7 +1104,7 @@ export default async function Home() {
                   </p>
                 </div>
 
-                <code className="block overflow-x-auto rounded-lg border border-white/10 bg-black/30 p-4 font-mono text-[12px] leading-6 text-[#ecffae]">
+                <code className="block overflow-x-auto whitespace-nowrap rounded-lg border border-white/10 bg-black/30 p-4 font-mono text-[12px] leading-6 text-[#ecffae]">
                   <span className="text-[#6f7569]">$</span> transcript list --date 2026/12/01 --json
                   <br />
                   <span className="text-[#6f7569]">$</span> transcript recap latest --provider claude
