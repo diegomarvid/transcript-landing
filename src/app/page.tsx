@@ -303,7 +303,7 @@ function CallScene() {
   const speaking = "priya";
 
   return (
-    <div className="relative min-w-0 pb-4 lg:pb-0 lg:pl-6">
+    <div className="relative min-w-0 lg:pl-6">
       <div
         className="reveal overflow-hidden rounded-2xl border border-white/12 bg-[#1b1f18] shadow-2xl shadow-black/50"
         style={delay(150)}
@@ -357,24 +357,21 @@ function CallScene() {
       </div>
 
       <div
-        className="reveal relative z-10 mx-4 -mt-10 rounded-2xl border border-white/15 bg-[#232820]/95 p-4 shadow-2xl shadow-black/60 backdrop-blur-xl sm:mx-10 lg:absolute lg:-bottom-16 lg:-left-6 lg:mx-0 lg:w-[340px]"
+        className="reveal relative z-10 mx-3 -mt-2 rounded-2xl border border-white/15 bg-[#232820]/95 px-4 py-3.5 shadow-2xl shadow-black/60 backdrop-blur-xl sm:mx-10 lg:-mr-8 lg:ml-14"
         style={delay(700)}
       >
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9aa093]">
-          Transcript
-        </p>
-        <ul className="space-y-3">
+        <ul className="space-y-2.5">
           {transcriptLines.map((line, index) => (
             <li
               key={line.who}
-              className="reveal flex items-start gap-2.5 text-[13px] leading-5 text-[#e4e8dc]"
+              className="reveal flex min-w-0 items-center gap-2.5 text-[13px] leading-5"
               style={delay(900 + index * 180)}
             >
               <Avatar id={line.who} size={24} />
-              <span>
+              <span className="shrink-0">
                 <Name id={line.who} />
-                <span className="block text-[#c3c8ba]">{line.text}</span>
               </span>
+              <span className="truncate text-[#c3c8ba]">{line.text}</span>
             </li>
           ))}
         </ul>
@@ -629,19 +626,19 @@ export default async function Home() {
 
         {/* Pillars */}
         <section className="border-b border-white/10 bg-[#0d0f0c]">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-white/10 lg:grid-cols-4">
             {pillars.map((pillar) => {
               const Icon = pillar.icon;
               return (
-                <div key={pillar.title} className="bg-[#0d0f0c] px-6 py-9">
+                <div key={pillar.title} className="bg-[#0d0f0c] px-5 py-7 sm:px-6 sm:py-9">
                   <span
-                    className="mb-5 flex size-10 items-center justify-center rounded-xl"
+                    className="mb-4 flex size-10 items-center justify-center rounded-xl sm:mb-5"
                     style={{ backgroundColor: `${pillar.color}1f`, color: pillar.color }}
                   >
                     <Icon aria-hidden="true" className="size-5" />
                   </span>
-                  <h2 className="text-[19px] font-semibold text-[#f5f7ef]">{pillar.title}</h2>
-                  <p className="mt-1.5 text-[14.5px] leading-6 text-[#aeb5a8]">{pillar.body}</p>
+                  <h2 className="text-[17px] font-semibold text-[#f5f7ef] sm:text-[19px]">{pillar.title}</h2>
+                  <p className="mt-1.5 text-[13.5px] leading-6 text-[#aeb5a8] sm:text-[14.5px]">{pillar.body}</p>
                 </div>
               );
             })}
@@ -669,11 +666,12 @@ export default async function Home() {
         {/* No subscription */}
         <section id="pricing" className="scroll-mt-14 border-b border-white/10 bg-[#0d0f0c] py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
-            <div className="mb-12 max-w-2xl">
+            <div className="mb-12 max-w-3xl">
               <SectionLabel color="#d9ff72">No subscription</SectionLabel>
               <h2 className={h2}>
-                Pay once. Use the AI{" "}
-                <span className={`${accent} text-[#d9ff72]`}>you already have.</span>
+                Pay once.
+                <br />
+                Use the AI <span className={`${accent} text-[#d9ff72]`}>you already have.</span>
               </h2>
             </div>
 
