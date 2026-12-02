@@ -1,10 +1,19 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  ArrowRight,
+  BotOff,
   Calendar,
-  Clock,
-  Mic,
-  Video,
+  Check,
+  HardDrive,
+  Keyboard,
+  LifeBuoy,
+  Lock,
+  SpellCheck,
+  Terminal,
+  Users,
+  Wallet,
   X,
 } from "lucide-react";
 import {
@@ -18,144 +27,134 @@ import { personalLicensePrice } from "@/lib/commerce";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
-  title: "Transcript - Private AI meeting recaps for macOS",
+  title: "Transcript - Private meeting notes for Mac, no subscription",
   description:
-    "Turn any Mac meeting into a polished recap with quotes, decisions, and action items. Record mic and system audio, transcribe locally with Whisper, and use your own AI setup.",
+    "Transcript records any call on your Mac, knows who said what in Google Meet, Zoom, Teams, and Webex, and writes the recap with the ChatGPT or Claude you already pay for. Local Whisper, no bot, $50 once.",
   keywords: [
-    "meeting recaps",
-    "AI meeting notes",
-    "Mac meeting recorder",
-    "Whisper transcription",
-    "private meeting transcription",
+    "private meeting notes",
+    "meeting recorder Mac no subscription",
+    "AI meeting notes without a bot",
+    "speaker names meeting transcript",
+    "who said what transcript",
+    "Whisper transcription Mac",
+    "meeting recaps with ChatGPT",
+    "meeting recaps with Claude",
     "Codex meeting summaries",
     "Claude Code meeting summaries",
   ],
 });
 
+type Person = {
+  id: string;
+  name: string;
+  color: string;
+};
+
+const people: Person[] = [
+  { id: "sophie", name: "Sophie Laurent", color: "#7bf0ce" },
+  { id: "tom", name: "Tom Becker", color: "#ff8a65" },
+  { id: "you", name: "You", color: "#d9ff72" },
+  { id: "clara", name: "Clara Jensen", color: "#9db8ff" },
+];
+
+const personById = Object.fromEntries(people.map((p) => [p.id, p])) as Record<
+  string,
+  Person
+>;
+
+const transcriptLines = [
+  { who: "sophie", generic: "Speaker 2", text: "Annual billing ships first." },
+  { who: "you", generic: "Speaker 1", text: "I'll send the new pricing Friday." },
+  { who: "clara", generic: "Speaker 3", text: "Copy me, legal needs it." },
+];
+
+const pillars = [
+  {
+    icon: Lock,
+    title: "Private",
+    body: "Saved on your Mac, transcribed locally.",
+    color: "#7bf0ce",
+  },
+  {
+    icon: Wallet,
+    title: "No subscription",
+    body: `${personalLicensePrice} once. That's it.`,
+    color: "#d9ff72",
+  },
+  {
+    icon: Check,
+    title: "Your own AI",
+    body: "Uses the ChatGPT or Claude you already pay for.",
+    color: "#ff8a65",
+  },
+  {
+    icon: Users,
+    title: "Knows who's talking",
+    body: "Real names in Meet, Zoom, Teams, and Webex.",
+    color: "#9db8ff",
+  },
+];
+
+const comparison = [
+  { label: "Price", them: "Every month", us: `${personalLicensePrice} once` },
+  { label: "Recordings", them: "Their servers", us: "Your Mac" },
+  { label: "In the call", them: "A bot joins", us: "Nothing joins" },
+  { label: "AI", them: "Theirs", us: "Your ChatGPT or Claude" },
+];
+
 const connectors = [
-  {
-    title: "Codex",
-    desc: "Recommended for complete meeting recaps with strong structure and follow-up extraction.",
-    logo: "/provider-codex.png",
-    logoAlt: "Codex",
-    accent: "border-[#7ea6ff]/25 bg-[#7ea6ff]/10",
-  },
-  {
-    title: "Claude Code",
-    desc: "Use Claude.ai subscription auth for long-form synthesis and nuanced written notes.",
-    logo: "/provider-claude.png",
-    logoAlt: "Claude",
-    accent: "border-[#d97757]/25 bg-[#d97757]/10",
-  },
-  {
-    title: "Gemini",
-    desc: "Bring a Gemini key when you want direct model calls or audio-first Gemini processing.",
-    logo: "/provider-gemini.png",
-    logoAlt: "Gemini",
-    accent: "border-[#7bf0ce]/25 bg-[#7bf0ce]/10",
-  },
-  {
-    title: "OpenAI",
-    desc: "Use OpenAI models directly when you want API-key based recap generation.",
-    logo: "/provider-openai.png",
-    logoAlt: "OpenAI",
-    accent: "border-white/15 bg-white/10",
-  },
+  { title: "Codex", logo: "/provider-codex.png" },
+  { title: "Claude Code", logo: "/provider-claude.png" },
+  { title: "Gemini", logo: "/provider-gemini.png" },
+  { title: "OpenAI", logo: "/provider-openai.png" },
 ];
 
-const valuePoints = [
-  {
-    value: "$50 once",
-    label: "Download the app, then activate one Mac license.",
-  },
-  {
-    value: "Whisper local",
-    label: "Transcribe without a metered cloud transcription bill.",
-  },
-  {
-    value: "Claude or ChatGPT",
-    label: "Connects to Claude Code or Codex with the subscription you already have.",
-  },
+const extras = [
+  { icon: Calendar, title: "Meeting nudges", body: "Never miss the start of a call." },
+  { icon: LifeBuoy, title: "Nothing gets lost", body: "Keeps recording if your AirPods drop." },
+  { icon: Keyboard, title: "Dictation anywhere", body: "Talk, and it types where you are." },
+  { icon: SpellCheck, title: "Your glossary", body: "Names and jargon spelled right." },
+  { icon: HardDrive, title: "Drive backup", body: "Optional copy to your Google Drive." },
+  { icon: Terminal, title: "Agent-ready", body: "Ask Codex or Claude Code about past calls." },
 ];
 
-const overlayAlerts = [
-  {
-    label: "Meeting started",
-    title: "Weekly product sync",
-    detail: "You have not joined yet",
-    icon: Video,
-    accent: "text-[#7bf0ce]",
-    iconBg: "bg-[#7bf0ce]/12 border-[#7bf0ce]/25",
-    actions: ["Skip meeting", "Later", "Join"],
-    primaryAction: "Join",
-  },
-  {
-    label: "Meeting starting",
-    title: "Customer check-in",
-    detail: "Starts in 4 minutes",
-    icon: Calendar,
-    accent: "text-[#f4c95d]",
-    iconBg: "bg-[#f4c95d]/12 border-[#f4c95d]/25",
-    actions: ["Skip meeting", "Later", "Join"],
-    primaryAction: "Join",
-  },
-  {
-    label: "Call audio detected",
-    title: "Start recording?",
-    detail: "Mic and system audio are active",
-    icon: Mic,
-    accent: "text-[#ff8a65]",
-    iconBg: "bg-[#ff8a65]/12 border-[#ff8a65]/25",
-    actions: ["Skip", "Later", "Record"],
-    primaryAction: "Record",
-  },
-];
-
-const heroHighlights = [
-  {
-    label: "Private by default",
-    className: "border-[#7bf0ce]/35 bg-[#7bf0ce]/10 text-[#bdfbea]",
-  },
-  {
-    label: "Local Whisper",
-    className: "border-[#d9ff72]/35 bg-[#d9ff72]/10 text-[#ecffae]",
-  },
-  {
-    label: "Your AI setup",
-    className: "border-[#ff8a65]/35 bg-[#ff8a65]/10 text-[#ffc2ad]",
-  },
+const included = [
+  "Unlimited recordings",
+  "Speaker names in Meet, Zoom, Teams, Webex",
+  "Local transcription and dictation",
+  "Recaps with your own AI",
 ];
 
 const faqs = [
   {
-    question: "How much does Transcript cost?",
+    question: "Is there a subscription?",
     answer:
-      "Transcript is sold as a one-time $50 license for one Mac, and every Mac starts with 7 free recordings with everything unlocked — download the app and it just works, no card and no account. After that, the core flow can be effectively free if you already pay for Claude or ChatGPT: Whisper transcription runs locally at no extra cost, and recaps can use Claude Code or Codex through the subscription you already have instead of another monthly meeting-notes subscription.",
+      "No. Transcript is a one-time $50 license for one Mac, after 7 free recordings with everything unlocked. Transcription runs locally, and recaps use the ChatGPT or Claude subscription you already have, so there is nothing else to pay every month.",
+  },
+  {
+    question: "Does my audio leave my Mac?",
+    answer:
+      "Recordings are saved on your Mac, and with local Whisper the transcript and speaker names are worked out on-device too. When a recap is written, the transcript goes straight from your Mac to the AI you chose. Transcript has no server that processes your meetings.",
+  },
+  {
+    question: "How does it know who is speaking?",
+    answer:
+      "It combines several signals on your Mac to tell voices apart and match each one to a person in the call. No bot, no browser extension, and no audio uploaded to do it.",
+  },
+  {
+    question: "Which apps get real speaker names?",
+    answer:
+      "Google Meet, Zoom, Microsoft Teams, and Webex, in their desktop apps or in Google Chrome. Any other call is still recorded and transcribed, with your voice kept apart from everyone else's.",
   },
   {
     question: "Do I need an API key?",
     answer:
-      "Not if you use Codex or Claude Code through your existing ChatGPT or Claude subscription. If you prefer direct model calls through Gemini or OpenAI, you can paste your own API key and keep that usage under your account.",
+      "No. Codex and Claude Code use your ChatGPT or Claude sign-in, and Antigravity needs no key at all. Gemini and OpenAI API keys work too if you prefer them.",
   },
   {
-    question: "Does it work with Meet, Zoom, and Teams?",
+    question: "Does a bot join my meetings?",
     answer:
-      "Yes. Transcript records microphone plus system audio from your Mac, so it works with Google Meet, Zoom, Teams, Slack huddles, browser calls, local videos, and anything else your Mac can play.",
-  },
-  {
-    question: "Does my meeting audio stay private?",
-    answer:
-      "Recordings are saved locally on your Mac. Whisper transcription can run on-device. When you generate a recap with an AI provider, the relevant transcript or prompt is sent directly from your Mac to the provider you chose; Transcript does not need a backend to process your meetings.",
-  },
-  {
-    question: "What do I get after recording a meeting?",
-    answer:
-      "You get a local recording, a Whisper transcript, and an AI recap with the useful parts pulled out: topics, key quotes, decisions, and action items. The app also keeps sessions organized with calendar context, tags, exports, and AI-generated names.",
-  },
-  {
-    question: "Can I use it without a meeting bot?",
-    answer:
-      "Yes. Nothing joins the meeting, asks for host permission, or appears as an extra participant. Transcript records from your Mac, which is why it works across meeting apps without browser extensions or platform-specific setup.",
+      "Never. Nothing joins the call or shows up as a participant. Transcript records from your Mac, so it works in any call app.",
   },
 ];
 
@@ -181,6 +180,10 @@ function FAQPageSchema() {
   );
 }
 
+function delay(ms: number): CSSProperties {
+  return { "--delay": `${ms}ms` } as CSSProperties;
+}
+
 function Nav() {
   return (
     <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-[#11130f]/85 backdrop-blur-xl">
@@ -197,25 +200,25 @@ function Nav() {
         </Link>
         <div className="flex items-center gap-4 text-[13px] text-[#b7baad] sm:gap-5">
           <Link
-            href="/download"
-            className="hidden rounded-md border border-[#d9ff72]/25 bg-[#d9ff72]/10 px-3 py-1.5 text-[#ecffae] transition hover:border-[#d9ff72]/50 sm:inline-flex"
+            href="/#pricing"
+            className="hidden transition-colors hover:text-white min-[420px]:inline"
           >
-            Download
+            Pricing
+          </Link>
+          <Link
+            href="/#faq"
+            className="hidden transition-colors hover:text-white md:inline"
+          >
+            FAQ
           </Link>
           <Link href="/changelog" className="transition-colors hover:text-white">
             Changes
           </Link>
           <Link
-            href="/privacy"
-            className="hidden transition-colors hover:text-white min-[460px]:inline"
+            href="/download"
+            className="inline-flex rounded-md border border-[#d9ff72]/25 bg-[#d9ff72]/10 px-3 py-1.5 text-[#ecffae] transition hover:border-[#d9ff72]/50"
           >
-            Privacy
-          </Link>
-          <Link
-            href="/terms"
-            className="hidden transition-colors hover:text-white min-[520px]:inline"
-          >
-            Terms
+            Download
           </Link>
         </div>
       </div>
@@ -259,252 +262,266 @@ function Footer() {
   );
 }
 
-function ProductScene() {
+function Avatar({ id, size = 28, ring = false }: { id: string; size?: number; ring?: boolean }) {
+  const person = personById[id];
+  return (
+    <Image
+      src={`/avatars/${id}.jpg`}
+      alt={person.name}
+      width={size}
+      height={size}
+      className="shrink-0 rounded-full object-cover"
+      style={ring ? { boxShadow: `0 0 0 2px ${person.color}` } : undefined}
+    />
+  );
+}
+
+function Name({ id }: { id: string }) {
+  const person = personById[id];
+  return (
+    <span className="font-semibold" style={{ color: person.color }}>
+      {person.name}
+    </span>
+  );
+}
+
+function SpeakingBars({ color }: { color: string }) {
+  return (
+    <span aria-hidden="true" className="flex h-3 items-end gap-[2px]">
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="speaking-bar w-[3px] rounded-full"
+          style={{ backgroundColor: color, height: "100%", ...delay(i * 140) }}
+        />
+      ))}
+    </span>
+  );
+}
+
+function CallScene() {
+  const speaking = "sophie";
+
+  return (
+    <div className="relative min-w-0 lg:pl-6">
+      <div
+        className="reveal overflow-hidden rounded-2xl border border-white/12 bg-[#1b1f18] shadow-2xl shadow-black/50"
+        style={delay(150)}
+      >
+        <div className="flex h-10 items-center justify-between gap-3 border-b border-white/10 px-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#ff6b55]" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#ffca57]" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#78df78]" />
+            <span className="ml-3 truncate text-[12px] text-[#c3c8ba]">
+              Pricing review &middot; Google Meet
+            </span>
+          </div>
+          <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#ff6b55]/15 px-2.5 py-1 font-mono text-[10px] text-[#ffb4a6]">
+            <span className="rec-dot h-1.5 w-1.5 rounded-full bg-[#ff6b55]" />
+            REC 24:31
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 p-2">
+          {people.map((person) => {
+            const isSpeaking = person.id === speaking;
+            return (
+              <div
+                key={person.id}
+                className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#2a2e26]"
+              >
+                <Image
+                  src={`/avatars/${person.id}-tile.jpg`}
+                  alt={person.name}
+                  fill
+                  sizes="(min-width: 1024px) 280px, 45vw"
+                  className="object-cover"
+                  priority
+                />
+                {isSpeaking && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-xl"
+                    style={{ boxShadow: `inset 0 0 0 3px ${person.color}` }}
+                  />
+                )}
+                <span className="absolute bottom-2 left-2 flex items-center gap-1.5 rounded-md bg-black/60 px-2 py-1 text-[11px] font-medium text-white backdrop-blur">
+                  {isSpeaking && <SpeakingBars color={person.color} />}
+                  {person.name}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div
+        className="reveal relative z-10 mx-3 -mt-2 rounded-2xl border border-white/15 bg-[#232820]/95 px-4 py-3.5 shadow-2xl shadow-black/60 backdrop-blur-xl sm:mx-10 lg:-mr-8 lg:ml-14"
+        style={delay(700)}
+      >
+        <ul className="space-y-2.5">
+          {transcriptLines.map((line, index) => (
+            <li
+              key={line.who}
+              className="reveal flex min-w-0 items-center gap-2.5 text-[13px] leading-5"
+              style={delay(900 + index * 180)}
+            >
+              <Avatar id={line.who} size={24} />
+              <span className="shrink-0">
+                <Name id={line.who} />
+              </span>
+              <span className="truncate text-[#c3c8ba]">{line.text}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function SpeakerCompare() {
+  return (
+    <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2">
+      <div className="rounded-2xl border border-white/[0.08] bg-[#161914] p-5">
+        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6f7569]">
+          Other transcripts
+        </p>
+        <ul className="space-y-4">
+          {transcriptLines.map((line) => (
+            <li key={line.who} className="flex items-start gap-3 text-[14px] leading-5">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-[12px] text-[#6f7569]">
+                ?
+              </span>
+              <span className="text-[#7d8377]">
+                <span className="font-semibold text-[#9aa093]">{line.generic}</span>
+                <span className="block">{line.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="rounded-2xl border border-[#7bf0ce]/30 bg-[#1b1f18] p-5 shadow-xl shadow-black/30">
+        <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7bf0ce]">
+          Transcript
+        </p>
+        <ul className="space-y-4">
+          {transcriptLines.map((line) => (
+            <li key={line.who} className="flex items-start gap-3 text-[14px] leading-5">
+              <Avatar id={line.who} size={32} ring />
+              <span className="text-[#e4e8dc]">
+                <Name id={line.who} />
+                <span className="block text-[#c3c8ba]">{line.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function RecapCard() {
   return (
     <div
       aria-hidden="true"
-      className="relative hidden h-[600px] min-w-0 overflow-visible lg:block"
+      className="overflow-hidden rounded-2xl border border-white/12 bg-[#1b1f18] shadow-2xl shadow-black/40"
     >
-      <div className="absolute -inset-x-20 inset-y-0 bg-[linear-gradient(to_bottom,rgba(17,19,15,0.04),rgba(17,19,15,0.7)_76%,#11130f)]" />
-      <div
-        data-product-scene-window
-        className="absolute left-0 top-8 h-[520px] w-[600px] rounded-[8px] border border-white/10 bg-[#181b16] opacity-90 shadow-2xl shadow-black/50 2xl:w-[760px]"
-      >
-        <div className="flex h-9 items-center gap-2 border-b border-white/10 px-4">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#ff6b55]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#ffca57]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#78df78]" />
-          <span className="ml-4 font-mono text-[11px] text-[#7f8579]">
-            23-03 - Recording Test
+      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-6 py-4">
+        <div className="min-w-0">
+          <p className="truncate text-[17px] font-semibold text-[#f5f7ef]">Pricing review</p>
+          <p className="mt-0.5 text-[12px] text-[#9aa093]">32 min</p>
+        </div>
+        <div className="flex -space-x-2">
+          {people.map((p) => (
+            <span key={p.id} className="rounded-full ring-2 ring-[#1b1f18]">
+              <Avatar id={p.id} size={28} />
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="grid gap-6 p-6 text-[14px] leading-6 sm:grid-cols-2">
+        <section>
+          <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9aa093]">
+            Decisions
+          </h3>
+          <ul className="space-y-1.5 text-[#e4e8dc]">
+            <li className="flex gap-2">
+              <Check className="mt-1 size-4 shrink-0 text-[#d9ff72]" />
+              Annual billing ships first
+            </li>
+            <li className="flex gap-2">
+              <Check className="mt-1 size-4 shrink-0 text-[#d9ff72]" />
+              Seat discount waits a month
+            </li>
+          </ul>
+        </section>
+        <section>
+          <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9aa093]">
+            Action items
+          </h3>
+          <ul className="space-y-2 text-[#e4e8dc]">
+            <li className="flex items-center gap-2.5">
+              <Avatar id="you" size={22} />
+              New pricing sheet, Fri
+            </li>
+            <li className="flex items-center gap-2.5">
+              <Avatar id="clara" size={22} />
+              Legal review
+            </li>
+            <li className="flex items-center gap-2.5">
+              <Avatar id="tom" size={22} />
+              Churn report
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Comparison() {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-white/12 bg-[#1b1f18]">
+      <div className="grid grid-cols-[0.8fr_1fr_1fr] border-b border-white/10 text-[11px] font-semibold uppercase tracking-[0.12em]">
+        <span className="px-3 py-3 sm:px-5" />
+        <span className="px-3 py-3 text-[#7d8377] sm:px-5">Typical notetaker</span>
+        <span className="flex items-center gap-2 bg-[#d9ff72]/[0.07] px-3 py-3 text-[#d9ff72] sm:px-5">
+          <Image src="/app-icon-128.png" alt="" width={16} height={16} className="rounded" />
+          Transcript
+        </span>
+      </div>
+      {comparison.map((row) => (
+        <div
+          key={row.label}
+          className="grid grid-cols-[0.8fr_1fr_1fr] border-b border-white/[0.06] text-[13.5px] last:border-b-0 sm:text-[14px]"
+        >
+          <span className="px-3 py-4 text-[#9aa093] sm:px-5">{row.label}</span>
+          <span className="flex items-center gap-2 px-3 py-4 text-[#7d8377] sm:px-5">
+            <X aria-hidden="true" className="hidden size-4 shrink-0 text-[#ff8a65]/70 sm:block" />
+            {row.them}
+          </span>
+          <span className="flex items-center gap-2 bg-[#d9ff72]/[0.07] px-3 py-4 font-medium text-[#f5f7ef] sm:px-5">
+            <Check aria-hidden="true" className="hidden size-4 shrink-0 text-[#d9ff72] sm:block" />
+            {row.us}
           </span>
         </div>
-        <div className="grid h-[calc(100%-36px)] grid-cols-[194px_1fr] 2xl:grid-cols-[220px_1fr]">
-          <aside className="border-r border-white/10 bg-[#12140f] p-4">
-            {["Recording", "Transcribing", "Recap", "Export"].map((item, i) => (
-              <div
-                key={item}
-                className={`mb-2 rounded-md px-3 py-2 text-[12px] ${
-                  i === 2
-                    ? "bg-[#d9ff72]/12 text-[#ecffae]"
-                    : "text-[#81877a]"
-                }`}
-              >
-                {item}
-              </div>
-            ))}
-            <div className="mt-7 rounded-md border border-white/10 bg-black/20 p-3">
-              <p className="mb-3 text-[11px] uppercase text-[#8d9286]">
-                Recap sections
-              </p>
-              <div className="space-y-2 text-[11px] text-[#aeb5a8]">
-                {["Topics", "Key quotes", "Decisions", "Action items"].map(
-                  (item) => (
-                    <div key={item} className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#d9ff72]" />
-                      {item}
-                    </div>
-                  ),
-                )}
-              </div>
-            </div>
-          </aside>
-          <div className="p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <p className="text-[11px] text-[#8d9286]">Generated recap</p>
-                <p className="mt-1 text-lg font-semibold text-[#f5f7ef]">
-                  Acme pilot rollout
-                </p>
-              </div>
-              <div className="rounded-md border border-[#d9ff72]/20 px-3 py-1.5 font-mono text-[11px] text-[#ecffae]">
-                Whisper + Codex
-              </div>
-            </div>
-            <div
-              data-product-recap-content
-              className="space-y-3 text-[12px] leading-5 text-[#c7cdbf]"
-            >
-              <section>
-                <h3 className="mb-1.5 text-[15px] font-semibold text-[#f5f7ef]">
-                  Topics
-                </h3>
-                <p>
-                  Acme wants private recaps for sales calls: share decisions and
-                  next steps without exposing raw audio outside GCP.
-                </p>
-              </section>
-
-              <section>
-                <h3 className="mb-1.5 text-[15px] font-semibold text-[#f5f7ef]">
-                  Decisions
-                </h3>
-                <ul className="list-disc space-y-1 pl-4 marker:text-[#d9ff72]">
-                  <li>Start with 12 account managers for a two-week pilot.</li>
-                  <li>
-                    Publish recaps to Sales Drive; keep audio private by
-                    default.
-                  </li>
-                </ul>
-              </section>
-
-              <section>
-                <h3 className="mb-1.5 text-[15px] font-semibold text-[#f5f7ef]">
-                  Key quotes
-                </h3>
-                <blockquote className="border-l-2 border-[#d9ff72]/55 pl-3 text-[#f5f7ef]">
-                  <p>
-                    &ldquo;If it lands in Drive before the next call, the team
-                    will use it.&rdquo;
-                  </p>
-                  <p className="mt-1 text-[#8d9286]">Sarah Chen, VP Sales</p>
-                </blockquote>
-                <blockquote className="mt-2 border-l-2 border-[#6ee7b7]/55 pl-3 text-[#f5f7ef]">
-                  <p>
-                    &ldquo;Model calls can stay inside your GCP gateway.&rdquo;
-                  </p>
-                  <p className="mt-1 text-[#8d9286]">Diego, product demo</p>
-                </blockquote>
-              </section>
-
-              <section>
-                <h3 className="mb-1.5 text-[15px] font-semibold text-[#f5f7ef]">
-                  Action items
-                </h3>
-                <ol className="list-decimal space-y-1 pl-4 marker:text-[#d9ff72]">
-                  <li>
-                    <span className="font-semibold text-[#f5f7ef]">Diego</span>:{" "}
-                    send gateway spec and pilot pricing by Friday.
-                  </li>
-                  <li>
-                    <span className="font-semibold text-[#f5f7ef]">Acme IT</span>:{" "}
-                    confirm GCP project and Drive folder policy.
-                  </li>
-                </ol>
-              </section>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="absolute -inset-x-20 inset-y-0 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.03)_0,rgba(255,255,255,0.03)_1px,transparent_1px,transparent_72px)]" />
+      ))}
     </div>
   );
 }
 
-function OverlayPreview() {
+function SectionLabel({ children, color }: { children: React.ReactNode; color: string }) {
   return (
-    <div
-      data-overlay-preview
-      className="relative overflow-hidden rounded-lg border border-white/10 bg-[#0b0d0a] p-3 shadow-2xl shadow-black/40"
-    >
-      <div className="overflow-hidden rounded-[10px] border border-white/10 bg-[#11130f]">
-        <div className="flex h-9 items-center justify-between border-b border-white/10 bg-black/25 px-4">
-          <div className="flex items-center gap-2 text-[11px] text-[#8d9286]">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#ff6b55]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#ffca57]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#78df78]" />
-            <span className="ml-3">Transcript overlays</span>
-          </div>
-          <div className="flex items-center gap-2 font-mono text-[11px] text-[#8d9286]">
-            <Clock aria-hidden="true" className="size-3.5" />
-            09:56
-          </div>
-        </div>
-
-        <div className="relative min-h-[330px] overflow-hidden bg-[radial-gradient(circle_at_20%_14%,rgba(123,240,206,0.13),transparent_28%),linear-gradient(135deg,#11130f,#0d0f0c)] p-3 sm:p-6">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.035)_0,rgba(255,255,255,0.035)_1px,transparent_1px,transparent_74px)] opacity-45"
-          />
-
-          <div className="relative flex flex-col gap-3 pt-3">
-            {overlayAlerts.map((alert, index) => {
-              const Icon = alert.icon;
-              const isPrimary = index === 0;
-
-              return (
-                <div
-                  key={alert.label}
-                  className={`border backdrop-blur-xl ${
-                    isPrimary
-                      ? "rounded-[28px] border-white/10 bg-black/85 px-4 py-4 shadow-xl shadow-black/40 sm:rounded-full sm:px-3 sm:py-2.5"
-                      : "ml-4 rounded-full border-white/[0.08] bg-black/45 px-3 py-2 opacity-75 sm:ml-8"
-                  }`}
-                >
-                  <div
-                    className={`flex gap-3 ${
-                      isPrimary
-                        ? "flex-col sm:flex-row sm:items-center sm:justify-between"
-                        : "items-center justify-between"
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div
-                        className={`flex shrink-0 items-center justify-center rounded-full border ${
-                          isPrimary ? "size-9" : "size-8"
-                        } ${alert.iconBg}`}
-                      >
-                        <Icon
-                          aria-hidden="true"
-                          className={`${isPrimary ? "size-4.5" : "size-4"} ${alert.accent}`}
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <p className={`text-[11px] font-semibold ${alert.accent}`}>
-                          {alert.label}
-                        </p>
-                        <p
-                          className={`text-sm font-semibold text-[#f5f7ef] ${
-                            isPrimary ? "sm:truncate" : "truncate"
-                          }`}
-                        >
-                          {alert.title}
-                        </p>
-                        {isPrimary && (
-                          <p className="text-[11px] leading-4 text-[#8d9286]">
-                            {alert.detail}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div
-                      className={`flex shrink-0 gap-2 ${
-                        isPrimary
-                          ? "w-full flex-wrap justify-end sm:w-auto"
-                          : ""
-                      }`}
-                    >
-                      {(isPrimary ? alert.actions : [alert.primaryAction]).map(
-                        (action) => (
-                          <span
-                            key={action}
-                            className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold ${
-                              action === alert.primaryAction
-                                ? "bg-[#0a84ff] text-white"
-                                : "bg-white/12 text-[#f5f7ef]"
-                            }`}
-                          >
-                            {isPrimary &&
-                            (action === "Skip meeting" ||
-                              action === "Dismiss" ||
-                              action === "Skip") ? (
-                              <X aria-hidden="true" className="size-3" />
-                            ) : null}
-                            {action}
-                          </span>
-                        ),
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </div>
+    <p className="mb-4 flex items-center gap-2 text-[13px] font-medium" style={{ color }}>
+      <span className="h-px w-6" style={{ backgroundColor: color }} />
+      {children}
+    </p>
   );
 }
+
+const h2 = "text-4xl font-semibold leading-[1.05] tracking-[-0.02em] sm:text-5xl";
+const accent = "font-display text-[1.1em] font-normal italic tracking-normal";
 
 export { Nav, Footer };
 
@@ -524,309 +541,246 @@ export default async function Home() {
   const latestRelease = await getDownloadableRelease();
   const downloadAvailable = latestRelease !== null;
   const downloadHref = downloadAvailable ? "/download" : "#pricing";
+  const downloadLabel = downloadAvailable
+    ? "Download for macOS"
+    : "Licensed download coming soon";
 
   return (
     <>
       <Nav />
       <main className="bg-[#11130f] pt-14 text-[#f5f7ef]">
+        {/* Hero */}
         <section className="relative overflow-hidden border-b border-white/10">
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[linear-gradient(115deg,rgba(123,240,206,0.1)_0,transparent_22%),linear-gradient(245deg,rgba(255,138,101,0.12)_0,transparent_24%)]"
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_35%,rgba(123,240,206,0.10),transparent_55%),radial-gradient(ellipse_at_5%_0%,rgba(217,255,114,0.09),transparent_45%)]"
           />
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,#7bf0ce,#d9ff72,#ff8a65,#7ea6ff)]"
-          />
-          <div className="mx-auto grid min-h-[82vh] max-w-7xl items-center gap-10 px-5 pb-20 pt-20 sm:px-6 sm:pt-24 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:gap-12 lg:pb-10 lg:pt-6 xl:grid-cols-[minmax(0,600px)_minmax(0,1fr)]">
-            <div className="relative z-10 flex flex-col items-start">
-              <Image
-                src="/app-icon.png"
-                alt="Transcript app icon"
-                width={72}
-                height={72}
-                className="mb-6 rounded-[16px] shadow-xl shadow-black/30"
-                priority
-              />
-              <p className="mb-3 rounded-md border border-[#d9ff72]/25 bg-[#d9ff72]/10 px-3 py-1.5 text-[13px] text-[#ecffae]">
-                Meet, Zoom, Teams, and any Mac audio
-                {latestRelease ? ` - ${latestRelease.tag}` : ""}
-              </p>
-              <h1 className="max-w-[15ch] text-4xl font-semibold leading-[1.05] sm:text-7xl sm:leading-[1.02] lg:text-[60px] xl:text-[64px] 2xl:text-[72px]">
-                Private meeting recaps from your Mac.
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-1">
+            {people.map((p) => (
+              <span key={p.id} className="flex-1" style={{ backgroundColor: p.color }} />
+            ))}
+          </div>
+
+          <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-5 pb-20 pt-14 sm:px-6 sm:pt-20 lg:min-h-[80vh] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10 lg:pb-28 lg:pt-14">
+            <div className="relative z-10 flex min-w-0 flex-col items-start">
+              <Link
+                href="/#speakers"
+                className="reveal group mb-7 inline-flex max-w-full items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] py-1 pl-1 pr-3 text-[12.5px] text-[#d7dccf] transition hover:border-[#d9ff72]/35"
+              >
+                <span className="rounded-full bg-[#d9ff72] px-2 py-0.5 text-[11px] font-semibold text-[#15170f]">
+                  New
+                </span>
+                <span className="truncate">Real speaker names in every call</span>
+                <ArrowRight className="size-3.5 shrink-0 transition group-hover:translate-x-0.5" />
+              </Link>
+
+              <h1
+                className="reveal text-[44px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-6xl lg:text-[68px]"
+                style={delay(60)}
+              >
+                Private meeting notes.
+                <br />
+                <span className={`${accent} text-[#d9ff72]`}>No subscription.</span>
               </h1>
-              <p className="mt-4 max-w-2xl text-base leading-7 text-[#c3c8ba] lg:max-w-[560px]">
-                Transcript records mic plus system audio from any call,
-                transcribes locally with Whisper, and turns the meeting into a
-                clean recap using Codex, Claude Code, Gemini, or OpenAI through
-                your own setup.
+
+              <p
+                className="reveal mt-6 max-w-[480px] text-[18px] leading-8 text-[#d0d5c7]"
+                style={delay(120)}
+              >
+                Records any call on your Mac, knows who said what, and writes
+                the recap with the AI you already pay for.
               </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {heroHighlights.map((item) => (
-                  <span
-                    key={item.label}
-                    className={`rounded-md border px-3 py-1.5 text-[13px] font-medium ${item.className}`}
-                  >
-                    {item.label}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+
+              <div className="reveal mt-9 w-full sm:w-auto" style={delay(180)}>
                 <Link
                   href={downloadHref}
-                  className="inline-flex items-center justify-center rounded-md bg-[#d9ff72] px-5 py-3 text-sm font-semibold text-[#15170f] transition hover:bg-[#ecffae]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#d9ff72] px-7 py-4 text-[15px] font-semibold text-[#15170f] shadow-[0_10px_40px_-10px_rgba(217,255,114,0.6)] transition hover:bg-[#ecffae] sm:w-auto"
                 >
-                  {downloadAvailable
-                    ? "Download for macOS"
-                    : "Licensed download coming soon"}
+                  {downloadLabel}
+                  <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
               </div>
-              <p className="mt-4 text-[13px] text-[#8d9286]">
-                Requires macOS 15.7 or later. 7 free recordings, then a
-                one-time {personalLicensePrice} license inside the app.
-              </p>
-            </div>
 
-            <ProductScene />
-          </div>
-        </section>
-
-        <section className="border-b border-white/10 bg-[#0d0f0c] py-20">
-          <div className="mx-auto max-w-6xl px-5 sm:px-6">
-            <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-              <div>
-                <p className="mb-3 text-sm text-[#d9ff72]">AI connectors</p>
-                <h2 className="text-3xl font-semibold sm:text-4xl">
-                  Use the agents you already trust.
-                </h2>
-                <p className="mt-5 text-sm leading-7 text-[#aeb5a8]">
-                  Transcript does not force a single recap backend. It prepares
-                  the transcript, calendar context, and speaker hints, then lets
-                  your Codex, Claude Code, Gemini, or OpenAI workflow produce
-                  the final notes.
-                </p>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {connectors.map((connector) => (
-                  <div
-                    key={connector.title}
-                    className="rounded-lg border border-white/10 bg-[#171a14] p-5"
-                  >
-                    <div className="mb-4 flex items-center gap-3">
-                      <div
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border ${connector.accent}`}
-                      >
-                        <Image
-                          src={connector.logo}
-                          alt={connector.logoAlt}
-                          width={30}
-                          height={30}
-                          className="rounded-md"
-                        />
-                      </div>
-                      <h3 className="text-base font-semibold text-[#f5f7ef]">
-                        {connector.title}
-                      </h3>
-                    </div>
-                    <p className="text-sm leading-6 text-[#aeb5a8]">
-                      {connector.desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="pricing" className="scroll-mt-20 border-b border-white/10 py-16">
-          <div className="mx-auto grid max-w-6xl gap-8 px-5 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-            <div>
-              <p className="mb-3 text-sm text-[#6ee7b7]">Individual license</p>
-              <h2 className="max-w-xl text-3xl font-semibold sm:text-4xl">
-                Pay once. Use the AI you already have.
-              </h2>
-              <Link
-                href={downloadHref}
-                className="mt-6 inline-flex items-center justify-center rounded-md bg-[#d9ff72] px-5 py-3 text-sm font-semibold text-[#15170f] transition hover:bg-[#ecffae]"
+              <ul
+                className="reveal mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] text-[#aeb5a8]"
+                style={delay(240)}
               >
-                {downloadAvailable ? "Download" : "Licensed download coming soon"}
-              </Link>
+                <li className="flex items-center gap-1.5">
+                  <Lock aria-hidden="true" className="size-3.5 text-[#7bf0ce]" />
+                  Saved on your Mac
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <BotOff aria-hidden="true" className="size-3.5 text-[#ff8a65]" />
+                  No bot in the call
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <Wallet aria-hidden="true" className="size-3.5 text-[#d9ff72]" />
+                  7 free recordings
+                </li>
+              </ul>
             </div>
-            <div className="rounded-lg border border-[#6ee7b7]/20 bg-[#6ee7b7]/10 p-5">
-              <div className="grid gap-5 sm:grid-cols-3">
-                {valuePoints.map((point) => (
-                  <div key={point.value}>
-                    <p className="mb-2 text-xl font-semibold text-[#e7fff5]">
-                      {point.value}
-                    </p>
-                    <p className="text-sm leading-6 text-[#aeb5a8]">
-                      {point.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
+
+            <CallScene />
           </div>
         </section>
 
-        <section className="border-b border-white/10 bg-[#0d0f0c] py-20">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+        {/* Pillars */}
+        <section className="border-b border-white/10 bg-[#0d0f0c]">
+          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-white/10 lg:grid-cols-4">
+            {pillars.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div key={pillar.title} className="bg-[#0d0f0c] px-5 py-7 sm:px-6 sm:py-9">
+                  <span
+                    className="mb-4 flex size-10 items-center justify-center rounded-xl sm:mb-5"
+                    style={{ backgroundColor: `${pillar.color}1f`, color: pillar.color }}
+                  >
+                    <Icon aria-hidden="true" className="size-5" />
+                  </span>
+                  <h2 className="text-[17px] font-semibold text-[#f5f7ef] sm:text-[19px]">{pillar.title}</h2>
+                  <p className="mt-1.5 text-[13.5px] leading-6 text-[#aeb5a8] sm:text-[14.5px]">{pillar.body}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Speaker names */}
+        <section id="speakers" className="scroll-mt-14 border-b border-white/10 py-24">
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div>
-              <p className="mb-3 text-sm text-[#7bf0ce]">Calendar overlays</p>
-              <h2 className="max-w-xl text-3xl font-semibold sm:text-4xl">
-                Transcript catches the meeting you forgot to join.
+              <SectionLabel color="#7bf0ce">Speaker names</SectionLabel>
+              <h2 className={h2}>
+                Not &ldquo;Speaker&nbsp;2&rdquo;.
+                <br />
+                <span className={`${accent} text-[#7bf0ce]`}>Sophie.</span>
               </h2>
-              <p className="mt-5 max-w-lg text-sm leading-7 text-[#aeb5a8]">
-                If a calendar meeting starts and you are not in it, Transcript
-                can nudge you to join, skip, or snooze. It can also remind you
-                before the call and prompt recording when meeting audio is active.
+              <p className="mt-6 max-w-sm text-[17px] leading-7 text-[#c3c8ba]">
+                Every line with the right name. Google Meet, Zoom, Teams, and Webex.
               </p>
             </div>
-
-            <OverlayPreview />
+            <SpeakerCompare />
           </div>
         </section>
 
-        <section className="border-b border-white/10 py-20">
-          <div className="mx-auto grid max-w-6xl gap-8 px-5 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-            <div>
-              <p className="mb-3 text-sm text-[#d9ff72]">
-                Codex-ready archive
-              </p>
-              <h2 className="max-w-xl text-3xl font-semibold sm:text-4xl">
-                Ask Codex about any meeting later.
-              </h2>
-              <p className="mt-5 max-w-lg text-sm leading-7 text-[#aeb5a8]">
-                Transcript stores meetings as local recordings, transcripts,
-                recaps, tags, names, and exports on purpose. Codex or Claude
-                Code can search that archive, regenerate summaries, compare
-                calls, and prepare follow-ups without a new notes database.
-              </p>
-
-              <div className="mt-6 grid gap-3 text-sm text-[#c7cdbf]">
-                <div className="rounded-lg border border-white/10 bg-[#171a14] p-4">
-                  The bundled CLI lets Codex search by customer, topic, tag, or
-                  week across your local meeting history.
-                </div>
-                <div className="rounded-lg border border-white/10 bg-[#171a14] p-4">
-                  Use the CLI with Claude Code or Codex to regenerate recaps,
-                  pull decisions, and draft follow-ups from the source files.
-                </div>
-              </div>
-            </div>
-
-            <div className="overflow-hidden rounded-lg border border-white/10 bg-[#12150f]">
-              <div className="flex items-center justify-between border-b border-white/10 bg-black/20 px-4 py-3">
-                <span className="font-mono text-[12px] text-[#8d9286]">
-                  local archive
-                </span>
-                <span className="rounded bg-[#d9ff72]/10 px-2 py-1 text-[11px] text-[#ecffae]">
-                  bundled CLI
-                </span>
-              </div>
-
-              <div className="grid gap-4 p-4">
-                <div className="rounded-md border border-[#7bf0ce]/20 bg-[#7bf0ce]/8 p-4">
-                  <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#7bf0ce]">
-                    Codex / Claude Code prompt
-                  </p>
-                  <p className="font-mono text-[12px] leading-6 text-[#dfe6d8]">
-                    Find every Transcript meeting I had with Acme this week,
-                    pull out decisions, blockers, and promised next steps, then
-                    draft a follow-up email I can send today.
-                  </p>
-                </div>
-
-                <div>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#8d9286]">
-                    CLI creates the archive
-                  </p>
-                  <code className="block rounded-md border border-white/10 bg-black/30 p-4 font-mono text-[12px] leading-6 text-[#ecffae]">
-                    transcript record --duration 60m
-                    <br />
-                    transcript transcribe latest
-                    <br />
-                    transcript summarize latest
-                    <br />
-                    transcript rename latest --apply
-                  </code>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="py-20">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-6 lg:grid-cols-[0.9fr_1.1fr]">
-            <div>
-              <p className="mb-3 text-sm text-[#f4c95d]">
-                Speaker-aware recap pipeline
-              </p>
-              <h2 className="text-3xl font-semibold sm:text-4xl">
-                Better speaker cues before the recap.
-              </h2>
-              <p className="mt-5 text-sm leading-7 text-[#aeb5a8]">
-                Transcript does not just dump a flat transcript into AI. It
-                keeps mic and system audio cues aligned, marks Local, Remote,
-                and Overlap segments, then sends a cleaner recap input so Codex
-                or Claude Code has a better shot at who said what.
-              </p>
-            </div>
-            <div className="rounded-lg border border-white/10 bg-[#171a14] p-4">
-              <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3">
-                <span className="font-mono text-[12px] text-[#8d9286]">
-                  .recap-input.vtt
-                </span>
-                <span className="rounded-md bg-[#d9ff72]/10 px-2 py-1 text-[11px] text-[#ecffae]">
-                  mic + system mix
-                </span>
-              </div>
-              <div className="mb-4 grid gap-2 text-[11px] text-[#aeb5a8] sm:grid-cols-3">
-                <span className="rounded border border-white/10 bg-black/20 px-2 py-1">
-                  Local: mic
-                </span>
-                <span className="rounded border border-white/10 bg-black/20 px-2 py-1">
-                  Remote: system
-                </span>
-                <span className="rounded border border-white/10 bg-black/20 px-2 py-1">
-                  Overlap: tentative
-                </span>
-              </div>
-              <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-[12px] leading-6 text-[#c7cdbf]">
-                {`00:03:14.120 --> 00:03:19.480
-Local: I can own the rollout notes by Friday.
-
-00:03:19.540 --> 00:03:25.900
-Remote: Great. Let's keep the beta group to ten customers.
-
-00:03:26.020 --> 00:03:28.700
-Overlap: Both sides are active; attribution is tentative.
-
-00:03:31.400 --> 00:03:38.600
-Remote: Support needs the migration checklist before launch.`}
-              </pre>
-            </div>
-          </div>
-        </section>
-
-        <section className="border-t border-white/10 bg-[#0d0f0c] py-20">
-          <FAQPageSchema />
+        {/* No subscription */}
+        <section id="pricing" className="scroll-mt-14 border-b border-white/10 bg-[#0d0f0c] py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-6">
-            <div className="mb-10 max-w-2xl">
-              <p className="mb-3 text-sm text-[#d9ff72]">FAQ</p>
-              <h2 className="text-3xl font-semibold sm:text-4xl">
-                Before you buy Transcript.
+            <div className="mb-12 max-w-3xl">
+              <SectionLabel color="#d9ff72">No subscription</SectionLabel>
+              <h2 className={h2}>
+                Pay once.
+                <br />
+                Use the AI <span className={`${accent} text-[#d9ff72]`}>you already have.</span>
               </h2>
             </div>
 
-            <Accordion className="flex max-w-3xl flex-col gap-3">
+            <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr] lg:items-stretch">
+              <div className="flex flex-col gap-5">
+                <Comparison />
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-white/10 px-5 py-4">
+                  <span className="text-[13px] text-[#9aa093]">Recaps with</span>
+                  {connectors.map((c) => (
+                    <span
+                      key={c.title}
+                      className="flex items-center gap-2 text-[14px] font-medium text-[#e4e8dc]"
+                    >
+                      <Image src={c.logo} alt="" width={20} height={20} className="rounded" />
+                      {c.title}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col rounded-2xl border border-[#d9ff72]/30 bg-[linear-gradient(165deg,rgba(217,255,114,0.12),rgba(217,255,114,0.02)_50%,transparent)] p-7 sm:p-8">
+                <div className="flex items-end gap-3">
+                  <span className="text-7xl font-semibold tracking-[-0.04em] text-[#f5f7ef]">
+                    {personalLicensePrice}
+                  </span>
+                  <span className="pb-2.5 text-[15px] text-[#c3c8ba]">once</span>
+                </div>
+                <p className="mt-2 text-[14px] text-[#ecffae]">7 free recordings first. No card.</p>
+                <ul className="mb-8 mt-7 space-y-3">
+                  {included.map((item) => (
+                    <li key={item} className="flex gap-3 text-[14.5px] leading-6 text-[#e4e8dc]">
+                      <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-[#d9ff72]" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={downloadHref}
+                  className="mt-auto flex items-center justify-center gap-2 rounded-lg bg-[#d9ff72] px-6 py-3.5 text-sm font-semibold text-[#15170f] transition hover:bg-[#ecffae]"
+                >
+                  {downloadAvailable ? "Try it free" : downloadLabel}
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Recap */}
+        <section className="border-b border-white/10 py-24">
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+            <div>
+              <SectionLabel color="#ff8a65">The recap</SectionLabel>
+              <h2 className={h2}>
+                Ready to <span className={`${accent} text-[#ff8a65]`}>forward.</span>
+              </h2>
+              <p className="mt-6 max-w-sm text-[17px] leading-7 text-[#c3c8ba]">
+                Decisions, quotes, and action items, each with its owner.
+              </p>
+            </div>
+            <RecapCard />
+          </div>
+        </section>
+
+        {/* Extras */}
+        <section className="border-b border-white/10 bg-[#0d0f0c] py-24">
+          <div className="mx-auto max-w-6xl px-5 sm:px-6">
+            <h2 className={`${h2} mb-12`}>And the rest.</h2>
+            <div className="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+              {extras.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.title} className="flex items-start gap-4 bg-[#11130f] p-6">
+                    <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#d9ff72]" />
+                    <div>
+                      <h3 className="text-[16px] font-semibold text-[#f5f7ef]">{item.title}</h3>
+                      <p className="mt-1 text-[14px] leading-6 text-[#aeb5a8]">{item.body}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="scroll-mt-14 py-24">
+          <FAQPageSchema />
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-6 lg:grid-cols-[0.7fr_1.3fr]">
+            <div>
+              <SectionLabel color="#d9ff72">FAQ</SectionLabel>
+              <h2 className={h2}>Questions.</h2>
+              <p className="mt-6 text-[15px] leading-7 text-[#aeb5a8]">
+                Something else?{" "}
+                <Link href="/support" className="text-[#ecffae] underline underline-offset-2">
+                  Write to us
+                </Link>
+                .
+              </p>
+            </div>
+
+            <Accordion className="flex flex-col gap-3">
               {faqs.map((faq, index) => (
                 <AccordionItem
                   key={faq.question}
                   value={`faq-${index}`}
-                  className="rounded-lg border border-white/10 bg-[#171a14] px-5 transition-colors data-open:border-[#d9ff72]/25 data-open:bg-[#1b2016]"
+                  className="rounded-xl border border-white/10 bg-[#171a14] px-5 transition-colors data-open:border-[#d9ff72]/25 data-open:bg-[#1b2016]"
                 >
-                  <AccordionTrigger className="py-5 text-base font-semibold text-[#f5f7ef] hover:no-underline [&_[data-slot=accordion-trigger-icon]]:text-[#d9ff72]">
+                  <AccordionTrigger className="py-5 text-[15px] font-semibold text-[#f5f7ef] hover:no-underline [&_[data-slot=accordion-trigger-icon]]:text-[#d9ff72]">
                     {faq.question}
                   </AccordionTrigger>
                   <AccordionContent className="pb-5 pr-7 text-sm leading-7 text-[#aeb5a8]">
@@ -835,6 +789,38 @@ Remote: Support needs the migration checklist before launch.`}
                 </AccordionItem>
               ))}
             </Accordion>
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="relative overflow-hidden border-t border-white/10 bg-[#0d0f0c] py-24">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_120%,rgba(217,255,114,0.14),transparent_60%)]"
+          />
+          <div className="relative mx-auto flex max-w-3xl flex-col items-center px-5 text-center sm:px-6">
+            <div aria-hidden="true" className="mb-8 flex -space-x-3">
+              {people.map((p) => (
+                <span key={p.id} className="rounded-full ring-4 ring-[#0d0f0c]">
+                  <Avatar id={p.id} size={48} />
+                </span>
+              ))}
+            </div>
+            <h2 className={h2}>
+              Your next meeting,{" "}
+              <span className={`${accent} text-[#d9ff72]`}>on your Mac.</span>
+            </h2>
+            <Link
+              href={downloadHref}
+              className="mt-9 inline-flex items-center justify-center gap-2 rounded-lg bg-[#d9ff72] px-7 py-4 text-[15px] font-semibold text-[#15170f] shadow-[0_10px_40px_-10px_rgba(217,255,114,0.6)] transition hover:bg-[#ecffae]"
+            >
+              {downloadLabel}
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+            <p className="mt-4 text-[13px] text-[#8d9286]">
+              7 free recordings &middot; then {personalLicensePrice} once &middot; macOS 15.7+
+              {latestRelease ? ` · ${latestRelease.tag}` : ""}
+            </p>
           </div>
         </section>
       </main>

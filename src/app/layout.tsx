@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif } from "next/font/google";
 import StructuredData from "@/components/StructuredData";
 import { sharedMetadata } from "@/lib/seo";
 import "./globals.css";
@@ -8,6 +8,13 @@ const plexSans = IBM_Plex_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -26,7 +33,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${plexSans.variable} ${plexMono.variable} overflow-x-hidden antialiased`}
+        className={`${plexSans.variable} ${plexMono.variable} ${instrumentSerif.variable} overflow-x-hidden antialiased`}
       >
         <StructuredData />
         {children}
