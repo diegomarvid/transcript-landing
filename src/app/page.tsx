@@ -51,10 +51,10 @@ type Person = {
 };
 
 const people: Person[] = [
-  { id: "priya", name: "Priya Shah", color: "#7bf0ce" },
+  { id: "sophie", name: "Sophie Laurent", color: "#7bf0ce" },
   { id: "tom", name: "Tom Becker", color: "#ff8a65" },
   { id: "you", name: "You", color: "#d9ff72" },
-  { id: "ana", name: "Ana Ruiz", color: "#9db8ff" },
+  { id: "clara", name: "Clara Jensen", color: "#9db8ff" },
 ];
 
 const personById = Object.fromEntries(people.map((p) => [p.id, p])) as Record<
@@ -63,9 +63,9 @@ const personById = Object.fromEntries(people.map((p) => [p.id, p])) as Record<
 >;
 
 const transcriptLines = [
-  { who: "priya", generic: "Speaker 2", text: "Annual billing ships first." },
+  { who: "sophie", generic: "Speaker 2", text: "Annual billing ships first." },
   { who: "you", generic: "Speaker 1", text: "I'll send the new pricing Friday." },
-  { who: "ana", generic: "Speaker 3", text: "Copy me, legal needs it." },
+  { who: "clara", generic: "Speaker 3", text: "Copy me, legal needs it." },
 ];
 
 const pillars = [
@@ -300,7 +300,7 @@ function SpeakingBars({ color }: { color: string }) {
 }
 
 function CallScene() {
-  const speaking = "priya";
+  const speaking = "sophie";
 
   return (
     <div className="relative min-w-0 lg:pl-6">
@@ -466,7 +466,7 @@ function RecapCard() {
               New pricing sheet, Fri
             </li>
             <li className="flex items-center gap-2.5">
-              <Avatar id="ana" size={22} />
+              <Avatar id="clara" size={22} />
               Legal review
             </li>
             <li className="flex items-center gap-2.5">
@@ -653,7 +653,7 @@ export default async function Home() {
               <h2 className={h2}>
                 Not &ldquo;Speaker&nbsp;2&rdquo;.
                 <br />
-                <span className={`${accent} text-[#7bf0ce]`}>Priya.</span>
+                <span className={`${accent} text-[#7bf0ce]`}>Sophie.</span>
               </h2>
               <p className="mt-6 max-w-sm text-[17px] leading-7 text-[#c3c8ba]">
                 Every line with the right name. Google Meet, Zoom, Teams, and Webex.
