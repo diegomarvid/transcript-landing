@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { absoluteUrl, siteName } from "@/lib/seo";
 
-export const alt = "Transcript private meeting recap preview";
+export const alt = "Transcript: meeting notes that know who said what";
 export const size = {
   width: 1200,
   height: 630,
@@ -44,7 +44,7 @@ export default function Image() {
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 30, fontWeight: 700 }}>{siteName}</div>
             <div style={{ color: "#d9ff72", fontSize: 22 }}>
-              Local-first meeting recaps for macOS
+              Private meeting notes for macOS
             </div>
           </div>
         </div>
@@ -58,7 +58,7 @@ export default function Image() {
               letterSpacing: "-1px",
             }}
           >
-            Private meeting recaps from your Mac.
+            Meeting notes that know who said what.
           </div>
           <div
             style={{
@@ -69,7 +69,7 @@ export default function Image() {
               fontWeight: 700,
             }}
           >
-            {["Private by default", "Local Whisper", "Your AI", "No bot"].map(
+            {["Real speaker names", "No bot", "Local Whisper", "Your AI"].map(
               (item, index) => (
                 <div
                   key={item}

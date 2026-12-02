@@ -80,12 +80,13 @@ export function SoftwareApplicationSchema() {
       url: absoluteUrl("/buy"),
     },
     featureList: [
+      "Real speaker names from Google Meet, Zoom, Microsoft Teams, and Webex calls",
+      "On-device voice separation, no meeting bot",
       "Mic and system audio recording",
-      "Local Whisper transcription",
-      "AI meeting recaps",
-      "Speaker-aware recap context",
-      "Google Calendar context",
-      "CLI automation",
+      "Local Whisper transcription and dictation",
+      "AI meeting recaps with decisions and action item owners",
+      "Google Calendar context and meeting reminders",
+      "CLI for Codex and Claude Code",
     ],
     provider: {
       "@type": "Organization",
