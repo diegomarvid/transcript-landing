@@ -153,6 +153,31 @@ html {
   .speaking-ring {
     animation: speaking 1.6s ease-out infinite;
   }
+
+  .speaking-bar {
+    transform-origin: bottom;
+    animation: speaking-bar 0.9s ease-in-out infinite alternate;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  .rec-dot {
+    animation: rec-dot 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes speaking-bar {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes rec-dot {
+  50% {
+    opacity: 0.3;
+  }
 }
 
 @keyframes reveal {

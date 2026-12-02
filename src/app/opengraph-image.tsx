@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { absoluteUrl, siteName } from "@/lib/seo";
 
-export const alt = "Transcript: meeting notes that know who said what";
+export const alt = "Transcript: private meeting notes, no subscription";
 export const size = {
   width: 1200,
   height: 630,
@@ -58,7 +58,7 @@ export default function Image() {
               letterSpacing: "-1px",
             }}
           >
-            Meeting notes that know who said what.
+            Private meeting notes. No subscription.
           </div>
           <div
             style={{
@@ -69,7 +69,7 @@ export default function Image() {
               fontWeight: 700,
             }}
           >
-            {["Real speaker names", "No bot", "Local Whisper", "Your AI"].map(
+            {["On your Mac", "$50 once", "Your own AI", "Real speaker names"].map(
               (item, index) => (
                 <div
                   key={item}

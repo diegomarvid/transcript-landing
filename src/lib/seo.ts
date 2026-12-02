@@ -5,7 +5,7 @@ export const siteName = "Transcript";
 export const supportEmail = "support@transcriptprivate.com";
 
 export const defaultDescription =
-  "Private macOS meeting recorder that puts real names on the transcript from Google Meet, Zoom, Teams, and Webex calls, transcribes locally with Whisper, and turns every meeting into an AI recap with decisions and owners. No bot joins the call.";
+  "Private meeting notes for Mac with no subscription: records any call, transcribes locally with Whisper, puts real names on the transcript in Google Meet, Zoom, Teams, and Webex, and writes the recap with the ChatGPT or Claude you already pay for. No bot joins the call.";
 
 export const baseRobots = {
   index: true,
@@ -78,7 +78,7 @@ export const sharedMetadata: Metadata = {
   creator: siteName,
   publisher: siteName,
   title: {
-    default: "Transcript - Meeting notes that know who said what",
+    default: "Transcript - Private meeting notes for Mac, no subscription",
     template: `%s - ${siteName}`,
   },
   description: defaultDescription,
