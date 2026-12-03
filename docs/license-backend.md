@@ -20,6 +20,25 @@ Read is required by the same-device reactivation recovery in `/activate`
 activation still works but that recovery silently falls back to
 `activation_limit_reached`.
 
+## Rotating The Polar Token
+
+Polar organization access tokens can expire. The first one expired on
+2026-12-01 and every activation and validation failed until it was replaced
+(licensed Macs kept recording on their 14-day offline window).
+
+- When creating the token, pick no expiration if Polar offers it. Otherwise
+  note the expiry date somewhere you will see it.
+- Scopes: `license_keys:read`, `license_keys:write`, `discounts:read`,
+  `discounts:write`, plus `benefits:read`, `products:read` and
+  `checkout_links:read` for checks.
+- Set it as `POLAR_ACCESS_TOKEN` in Vercel for production, preview and
+  development, and in `.env.local`, then redeploy production.
+- A broken token shows up as `license.polar_auth_failed` errors in the Vercel
+  logs, and the daily `Sales health` GitHub Actions run fails (it emails the
+  repo owner). That check posts a key that cannot exist and expects
+  `403 invalid_license`, checks that `/buy` redirects to Polar checkout, and
+  that `/download` serves the appcast's latest DMG.
+
 ## Free Licenses / Support Gifts
 
 When Diego needs to give someone a free one-time Transcript license, use the

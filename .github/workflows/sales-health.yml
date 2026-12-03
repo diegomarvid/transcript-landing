@@ -1,0 +1,66 @@
+# Checks, every day, that someone can still buy, download and activate
+# Transcript. A failed run emails the repo owner.
+#
+# Added after the Polar access token expired on 2026-12-01: activation and
+# validation failed for two days and nothing said so. Licensed Macs keep
+# recording for 14 days offline, so one daily check leaves plenty of margin.
+name: Sales health
+
+on:
+  schedule:
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: License backend reaches Polar
+        run: |
+          # A key that cannot exist must come back as a bad key (403
+          # invalid_license). 502 polar_error means our Polar token is broken.
+          body=$(curl -sS -w '\n%{http_code}' -X POST https://www.transcriptprivate.com/api/license/activate \
+            -H 'Content-Type: application/json' \
+            -d '{"licenseKey":"TRANSCRIPT-HEALTH-CHECK-0000","device":{"id":"github-health-check-0001","platform":"macos","appVersion":"health-check"}}')
+          echo "$body"
+          status=$(echo "$body" | tail -1)
+          code=$(echo "$body" | head -1 | jq -r '.error.code // empty')
+          if [ "$status" != "403" ] || [ "$code" != "invalid_license" ]; then
+            echo "::error::License activation is broken (HTTP $status, $code). Check POLAR_ACCESS_TOKEN in Vercel."
+            exit 1
+          fi
+
+      - name: Buy link opens Polar checkout
+        run: |
+          location=$(curl -sS -o /dev/null -w '%{redirect_url}' https://www.transcriptprivate.com/buy)
+          echo "/buy -> $location"
+          case "$location" in
+            https://buy.polar.sh/*) ;;
+            *) echo "::error::/buy does not redirect to Polar checkout"; exit 1 ;;
+          esac
+          # Not followed: opening the checkout link creates a checkout session
+          # in Polar, and a daily fake one would muddy its conversion numbers.
+
+      - name: Download serves the latest DMG
+        run: |
+          dmg=$(curl -sS -o /dev/null -w '%{redirect_url}' https://www.transcriptprivate.com/download)
+          echo "/download -> $dmg"
+          case "$dmg" in
+            https://*.dmg) ;;
+            *) echo "::error::/download does not point to a DMG"; exit 1 ;;
+          esac
+          status=$(curl -sS -o /dev/null -I -w '%{http_code}' "$dmg")
+          if [ "$status" != "200" ]; then
+            echo "::error::DMG answers HTTP $status"
+            exit 1
+          fi
+          latest=$(curl -sS https://updates.transcriptprivate.com/appcast.xml | grep -m1 -o 'shortVersionString>[^<]*' | cut -d'>' -f2)
+          echo "appcast latest: $latest"
+          case "$dmg" in
+            *"Transcript-$latest"*) ;;
+            *) echo "::error::/download ($dmg) is not the appcast's latest version ($latest)"; exit 1 ;;
+          esac
