@@ -168,11 +168,21 @@ export function handleLicenseError(error: unknown) {
   if (error instanceof PolarLicenseError) {
     const status = error.code === "polar_error" ? 502 : 403;
 
-    console.warn("license.polar_error", {
-      code: error.code,
-      status: error.status,
-      hasDetail: error.detail != null,
-    });
+    if (error.status === 401) {
+      // Polar rejected our own access token (expired, revoked or missing a
+      // scope). Every activation and validation fails until it is replaced,
+      // so this is logged as an error, not as a customer's bad key. The
+      // token that expired on 2026-12-01 failed silently for two days.
+      console.error("license.polar_auth_failed", {
+        hint: "Replace POLAR_ACCESS_TOKEN in Vercel (license_keys:read and write).",
+      });
+    } else {
+      console.warn("license.polar_error", {
+        code: error.code,
+        status: error.status,
+        hasDetail: error.detail != null,
+      });
+    }
 
     return jsonError(error.code, messageForCode(error.code), status);
   }
@@ -192,6 +202,6 @@ function messageForCode(code: PolarLicenseError["code"]) {
     case "invalid_license":
       return "This license key is not valid.";
     case "polar_error":
-      return "Polar could not process the license request.";
+      return "The license server is not responding right now. Try again in a few minutes, or email support@transcriptprivate.com.";
   }
 }
