@@ -14,17 +14,23 @@ POLAR_LICENSE_BENEFIT_ID=0bb79f60-3b45-423b-a2b8-86c281bce2ad
 LICENSE_SIGNING_PRIVATE_KEY_B64=<base64 PEM P-256 private key>
 ```
 
-`POLAR_ACCESS_TOKEN` needs `license_keys:write` **and** `license_keys:read`.
-Read is required by the same-device reactivation recovery in `/activate`
-(it lists the key's activations to find the stale one). If read is missing,
-activation still works but that recovery silently falls back to
-`activation_limit_reached`.
+Activation, validation and deactivation call Polar's public
+`/v1/customer-portal/license-keys/*` endpoints, which take the license key as
+the credential and need no organization token. `POLAR_ACCESS_TOKEN` is
+optional for the backend: it only enables the same-device reactivation
+recovery in `/activate` (listing the key's activations needs
+`license_keys:read`). Without a working token, activation still works and that
+recovery falls back to `activation_limit_reached`. The free-license script
+below does need it.
 
 ## Rotating The Polar Token
 
 Polar organization access tokens can expire. The first one expired on
-2026-12-01 and every activation and validation failed until it was replaced
-(licensed Macs kept recording on their 14-day offline window).
+2026-12-01, and since the backend then used it for every call, activation and
+validation failed for a week (licensed Macs kept recording on their 14-day
+offline window; a Linux server whose window ran out stopped transcribing).
+Since 2026-12-08 those calls use the public endpoints, so an expired token only
+breaks same-device recovery and the free-license script.
 
 - When creating the token, pick no expiration if Polar offers it. Otherwise
   note the expiry date somewhere you will see it.

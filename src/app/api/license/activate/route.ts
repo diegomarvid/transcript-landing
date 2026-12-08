@@ -42,7 +42,6 @@ export async function POST(request: NextRequest) {
 
     const config = assertLicenseConfig();
     const activationInput: ActivateLicenseInput = {
-      accessToken: config.polarAccessToken,
       organizationId: config.polarOrganizationId,
       licenseKey: parsed.data.licenseKey,
       label: deviceLabel(parsed.data.device),
@@ -55,6 +54,7 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       const recovered = await reactivateSameDevice(
         error,
+        config.polarAccessToken,
         config.polarBenefitId,
         activationInput,
         parsed.data.device,
@@ -81,6 +81,7 @@ export async function POST(request: NextRequest) {
 /// failure here surfaces the original activation_limit_reached instead.
 async function reactivateSameDevice(
   error: unknown,
+  accessToken: string | undefined,
   benefitId: string,
   activationInput: ActivateLicenseInput,
   device: LicenseDevice,
@@ -94,7 +95,7 @@ async function reactivateSameDevice(
 
   try {
     const staleActivationId = await findPolarActivationIdForDevice({
-      accessToken: activationInput.accessToken,
+      accessToken,
       organizationId: activationInput.organizationId,
       benefitId,
       licenseKey: activationInput.licenseKey,
@@ -109,7 +110,6 @@ async function reactivateSameDevice(
     }
 
     await deactivatePolarLicense({
-      accessToken: activationInput.accessToken,
       organizationId: activationInput.organizationId,
       licenseKey: activationInput.licenseKey,
       activationId: staleActivationId,
