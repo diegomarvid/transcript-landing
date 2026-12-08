@@ -25,8 +25,9 @@ export function getLicenseConfig() {
 
 export function assertLicenseConfig() {
   const config = getLicenseConfig();
+  // POLAR_ACCESS_TOKEN is optional: activation and validation use Polar's
+  // public license endpoints. The token only enables same-device recovery.
   const required: Array<[string, string | undefined]> = [
-    ["POLAR_ACCESS_TOKEN", config.polarAccessToken],
     ["LICENSE_SIGNING_PRIVATE_KEY_B64", config.signingPrivateKeyBase64],
   ];
   const missing = required
@@ -38,7 +39,7 @@ export function assertLicenseConfig() {
   }
 
   return {
-    polarAccessToken: config.polarAccessToken as string,
+    polarAccessToken: config.polarAccessToken,
     polarOrganizationId: config.polarOrganizationId,
     polarBenefitId: config.polarBenefitId,
     signingPrivateKeyBase64: config.signingPrivateKeyBase64 as string,

@@ -32,7 +32,6 @@ export async function POST(request: NextRequest) {
 
     const config = assertLicenseConfig();
     const snapshot = await validatePolarLicense({
-      accessToken: config.polarAccessToken,
       organizationId: config.polarOrganizationId,
       benefitId: config.polarBenefitId,
       licenseKey: parsed.data.licenseKey,
@@ -41,7 +40,6 @@ export async function POST(request: NextRequest) {
     assertActivationDeviceMatches(snapshot, parsed.data.device);
 
     await deactivatePolarLicense({
-      accessToken: config.polarAccessToken,
       organizationId: config.polarOrganizationId,
       licenseKey: parsed.data.licenseKey,
       activationId: parsed.data.activationId,

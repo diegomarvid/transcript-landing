@@ -59,7 +59,6 @@ export type PolarLicenseSnapshot = {
 };
 
 export type ActivateLicenseInput = {
-  accessToken: string;
   organizationId: string;
   licenseKey: string;
   label: string;
@@ -67,7 +66,6 @@ export type ActivateLicenseInput = {
 };
 
 export type ValidateLicenseInput = {
-  accessToken: string;
   organizationId: string;
   benefitId: string;
   licenseKey: string;
@@ -75,14 +73,13 @@ export type ValidateLicenseInput = {
 };
 
 export type DeactivateLicenseInput = {
-  accessToken: string;
   organizationId: string;
   licenseKey: string;
   activationId: string;
 };
 
 export type FindDeviceActivationInput = {
-  accessToken: string;
+  accessToken: string | undefined;
   organizationId: string;
   benefitId: string;
   licenseKey: string;
@@ -90,6 +87,14 @@ export type FindDeviceActivationInput = {
 };
 
 const polarApiBase = "https://api.polar.sh/v1";
+
+// Activate, validate and deactivate go through Polar's customer-portal
+// license endpoints, which take the license key itself as the credential and
+// need no organization token. They return the same objects as the
+// /v1/license-keys/* endpoints. The organization token expired on 2026-12-01
+// and took every activation and validation down with it; only the
+// same-device recovery below still needs one.
+const publicLicensePath = "/customer-portal/license-keys";
 
 export class PolarLicenseError extends Error {
   constructor(
@@ -108,15 +113,14 @@ export class PolarLicenseError extends Error {
 }
 
 export async function activatePolarLicense({
-  accessToken,
   organizationId,
   licenseKey,
   label,
   meta,
 }: ActivateLicenseInput) {
   const data = await polarRequest<RawPolarActivation>(
-    "/license-keys/activate",
-    accessToken,
+    `${publicLicensePath}/activate`,
+    null,
     {
       key: licenseKey,
       organization_id: organizationId,
@@ -129,15 +133,14 @@ export async function activatePolarLicense({
 }
 
 export async function validatePolarLicense({
-  accessToken,
   organizationId,
   benefitId,
   licenseKey,
   activationId,
 }: ValidateLicenseInput) {
   const data = await polarRequest<RawPolarValidatedLicense>(
-    "/license-keys/validate",
-    accessToken,
+    `${publicLicensePath}/validate`,
+    null,
     {
       key: licenseKey,
       organization_id: organizationId,
@@ -150,12 +153,11 @@ export async function validatePolarLicense({
 }
 
 export async function deactivatePolarLicense({
-  accessToken,
   organizationId,
   licenseKey,
   activationId,
 }: DeactivateLicenseInput) {
-  await polarRequest<void>("/license-keys/deactivate", accessToken, {
+  await polarRequest<void>(`${publicLicensePath}/deactivate`, null, {
     key: licenseKey,
     organization_id: organizationId,
     activation_id: activationId,
@@ -166,7 +168,9 @@ export async function deactivatePolarLicense({
 /// license. Polar only knows activations by their opaque id — the app knows
 /// its own device id but loses the activation id together with its local
 /// record (reinstall, keychain reset), which is exactly the situation this
-/// lookup exists for. Requires `license_keys:read` on the access token.
+/// lookup exists for. Listing a key's activations is the one call that needs
+/// the organization token (`license_keys:read`); without one there is no
+/// recovery and the caller reports activation_limit_reached.
 export async function findPolarActivationIdForDevice({
   accessToken,
   organizationId,
@@ -174,9 +178,13 @@ export async function findPolarActivationIdForDevice({
   licenseKey,
   deviceId,
 }: FindDeviceActivationInput): Promise<string | null> {
+  if (!accessToken) {
+    return null;
+  }
+
   const validated = await polarRequest<RawPolarValidatedLicense>(
-    "/license-keys/validate",
-    accessToken,
+    `${publicLicensePath}/validate`,
+    null,
     {
       key: licenseKey,
       organization_id: organizationId,
@@ -231,14 +239,14 @@ async function polarGetRequest<T>(
 
 async function polarRequest<T>(
   path: string,
-  accessToken: string,
+  accessToken: string | null,
   body: Record<string, unknown>,
 ): Promise<T> {
   const response = await fetch(`${polarApiBase}${path}`, {
     method: "POST",
     headers: {
       Accept: "application/json",
-      Authorization: `Bearer ${accessToken}`,
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),
